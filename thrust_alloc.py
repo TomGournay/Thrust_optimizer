@@ -14,7 +14,7 @@ Usage
 -----
     alloc = ThrustAllocator(T_matrix, W_diag)
     l, residual = alloc.solve(tau, norm="L2")
-    l, residual = alloc.solve(tau, norm="L1")
+    l, residual = alloc.solve(tau, norm="L2")
     l, residual = alloc.solve(tau, norm="Linf")
     l, residual = alloc.solve(tau, norm="L2_bounded", l_min=-1, l_max=1)
 """
@@ -179,68 +179,51 @@ class ThrustAllocator:
 #  Main — demo with your geometry
 # ──────────────────────────────────────────────
 if __name__ == "__main__":
+
     a30, a45, a60 = np.radians(30), np.radians(45), np.radians(60)
 
-    #VECTORS = np.array([
-    #    [ np.sin(a30), -np.cos(a30),  0],
-    #    [ np.sin(a30),  np.cos(a30),  0],
-    #    [-np.sin(a30),  np.cos(a30),  0],
-    #    [-np.sin(a30), -np.cos(a30),  0],
-    #    [ np.cos(a60)*np.cos(a45),  np.cos(a60)*np.cos(a45), -np.sin(a60)],
-    #    [ np.cos(a60)*np.cos(a45), -np.cos(a60)*np.cos(a45), -np.sin(a60)],
-    #    [-np.cos(a60)*np.cos(a45), -np.cos(a60)*np.cos(a45), -np.sin(a60)],
-    #    [-np.cos(a60)*np.cos(a45),  np.cos(a60)*np.cos(a45), -np.sin(a60)],
-    #])
+    a30 = np.radians(30)
+    a45 = np.radians(45)
+    a60 = np.radians(60)
 
-    #T100 = [4, 5, 6, 7]
-    #VECTORS[T100] *= 0.8
-
+    #Coordonnees des 8 moteurs
+    #Moteurs 1 à 4 sont les gros en bas, du premier au dernier quadrant du plan XY
+    #Moteurs 5 à 8 sont les petits en haut, du premier au dernier quadrant du plan XY
 
     VECTORS = np.array([
-        [ 1,  0,  -1.0],   # M1
-        [ 1.0,  1.0,  1.0],   # M2
-        [ 1.0,  -1.0,  1.0],   # M3
-        [-1, 0,  1.0],   # M4
-        [-1.0, -1.0, -1.0],   # M5
-        [-1.0, 1, -1.0],   # M6
+        [-np.cos(a30),  -np.sin(a30),  0],
+        [ np.cos(a30),  -np.sin(a30),  0],
+        [ np.cos(a30),   np.sin(a30),  0],
+        [-np.cos(a30),   np.sin(a30),  0],
+
+        [ np.cos(a60)*np.cos(a45),  -np.cos(a60)*np.cos(a45),   np.sin(a60)],
+        [-np.cos(a60)*np.cos(a45),  -np.cos(a60)*np.cos(a45),   np.sin(a60)],
+        [-np.cos(a60)*np.cos(a45),   np.cos(a60)*np.cos(a45),   np.sin(a60)],
+        [ np.cos(a60)*np.cos(a45),   np.cos(a60)*np.cos(a45),   np.sin(a60)],
     ])
 
-    VECTORS = VECTORS / np.linalg.norm(VECTORS, axis=1, keepdims=True)
+    T100 = [4, 5, 6, 7]
+    VECTORS[T100] *= 0.8
 
-    # POSITIONS = 0.001 * np.array([
-    #     [ 156 +69,   84 +29,  -72 +57],
-    #     [ 156 +69, -152 +29,  -72 +57],
-    #     [-156 +69, -152 +29,  -72 +57],
-    #     [-156 +69,   84 +29,  -72 +57],
+    #VECTORS = VECTORS / np.linalg.norm(VECTORS, axis=1, keepdims=True)
+
+    POSITIONS = np.array([
+        [-155.599,  189.366,   -43.000 ],      #Pris au centre de l'anneau au niveau du centre de propulsion  M1 
+        [ 185.599,  189.366,   -43.000 ],     #Pris au centre de l'anneau au niveau du centre de propulsion  M2 
+        [ 185.599, -149.366,   -43.000 ],    #Pris au centre de l'anneau au niveau du centre de propulsion  M3 
+        [-155.599, -149.366,   -43.000 ],     #Pris au centre de l'anneau au niveau du centre de propulsion  M4 
         
-    #     [ 101 +69,   97 +29, 168 + 57],
-    #     [  97 +69, -169 +29, 168 + 57],
-    #     [-101 +69, -167 +29, 168 + 57],
-    #     [ -97 +69,   99 +29, 168 + 57],
-    # ])
-
-    CoM = np.array([69, 29, 57])
-    # POSITIONS = 0.001 * np.array([
-        # [ 156,  118,  -72],
-        # [ 156, -118,  -72],
-        # [-156, -118,  -72],
-        # [-156,  118,  -72],
-    #   
-        # [ 101,   97, 168],
-        # [  97, -167, 168],
-        # [-101, -167, 168],
-        # [ -97,   97, 168],
-    # ])
-    POSITIONS = 0.001 * np.array([
-        [ 181.92,    0.00,  171.05],   # M1
-        [ 181.92, -121.06, -120.84],   # M2
-        [ 181.92,  120.84, -121.06],   # M3
-        [-181.92,    0.00, -171.05],   # M4
-        [-181.92, 121.06, 120.84],   # M5
-        [-181.92, -121.06,  120.84],   # M6
+        [-135.294,  138.606,   207.167 ],      #Pris au centre de l'anneau au niveau du centre de propulsion  M5 
+        [ 165.294,  138.606,   207.167 ],     #Pris au centre de l'anneau au niveau du centre de propulsion  M6 
+        [ 166.217,  -98.989,   205.437 ],     #Pris au centre de l'anneau au niveau du centre de propulsion  M7 
+        [-135.294,  -98.606,   207.167 ]      #Pris au centre de l'anneau au niveau du centre de propulsion  M8 
     ])
 
-    # POSITIONS += CoM
+    G = np.array([24, 20, 35 ])
+    POSITIONS -= G
+
+    POSITIONS *= 1e-3
+
 
     # W: poids par DOF  [Fx Fy Fz Mx My Mz]
     # Forcer les couples à coûter plus cher → ratio translation/rotation
@@ -254,7 +237,8 @@ if __name__ == "__main__":
     print(f"Condition number: {s[0]/s[-1]:.2f}")
     print(f"Axis maxima     : {W}")
 
-    alpha = np.array([1, 1, 1, 1, 1, 1])
+    alpha = np.array([0.85, 0.75, 0.95, 0.85, 0.8, 0.95])
+
     W = W*alpha
 
     alloc = ThrustAllocator(T, W)
@@ -263,10 +247,10 @@ if __name__ == "__main__":
     scenarios = {
         "Forward (Fx=1N)"     : np.array([1., 0., 0., 0., 0., 0.]),
         "Lateral (Fy=1N)"     : np.array([0., 1., 0., 0., 0., 0.]),
-        "Heave (Fz=1N)"       : np.array([0., 0., 2., 0., 0., 0.]),
-        "Yaw (Mz=0.1Nm)"      : np.array([0., 0., 0., 0., 0., 1]),
-        "PitchTagrandmere"        : np.array([0., 0., 0., 0., 1., 0.]),
-        "Rollsesmorts"            : np.array([0., 0, 0, 1, 0, 0]),
+        "Heave (Fz=1N)"       : np.array([0., 0., 1., 0., 0., 0.]),
+        "Roll"                : np.array([0., 0., 0., 1., 0., 0]),
+        "Pitch"               : np.array([0., 0., 0., 0., 1., 0.]),
+        "Yaw"                 : np.array([0., 0,  0,  0,  0,  1]),
     }
 
     norms = ["L2_bounded"]
